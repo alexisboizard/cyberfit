@@ -26,6 +26,14 @@ import '../../screens/tools/email_exposure_screen.dart';
 import '../../screens/tools/url_analyzer_screen.dart';
 import '../../screens/tools/security_checklist_screen.dart';
 import '../../screens/tools/phishing_simulator_screen.dart';
+import '../../screens/legal/legal_document_screen.dart';
+import '../../screens/legal/consent_screen.dart';
+import '../../screens/legal/data_privacy_screen.dart';
+import '../../screens/business/org_setup_screen.dart';
+import '../../screens/business/org_dashboard_screen.dart';
+import '../../screens/business/org_members_screen.dart';
+import '../legal/legal_content.dart';
+import '../constants/app_constants.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
@@ -44,9 +52,25 @@ final routerProvider = Provider<GoRouter>((ref) {
           state.matchedLocation == '/register';
 
       if (!isLoggedIn && !isAuthRoute) return '/login';
+
+      // RGPD consent gate: a logged-in user must accept the current terms
+      // version before using the app. Legal documents and the consent screen
+      // itself stay reachable so the user can read what they're accepting.
+      final user = userAsync.valueOrNull;
+      final loc = state.matchedLocation;
+      final isConsentExempt = loc == '/consent' || loc.startsWith('/legal');
+      if (isLoggedIn &&
+          user != null &&
+          user.consentVersion != AppConstants.currentConsentVersion &&
+          !isConsentExempt) {
+        return '/consent';
+      }
+
       if (isLoggedIn && isAuthRoute) {
-        // Check onboarding
-        final user = userAsync.valueOrNull;
+        if (user != null &&
+            user.consentVersion != AppConstants.currentConsentVersion) {
+          return '/consent';
+        }
         if (user != null && !user.onboardingCompleted) {
           return '/onboarding';
         }
@@ -55,7 +79,6 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Redirect to onboarding if needed
       if (isLoggedIn && state.matchedLocation == '/home') {
-        final user = userAsync.valueOrNull;
         if (user != null && !user.onboardingCompleted) {
           return '/onboarding';
         }
@@ -174,6 +197,53 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/settings',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SettingsScreen(),
+      ),
+
+      // RGPD / legal
+      GoRoute(
+        path: '/consent',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ConsentScreen(),
+      ),
+      GoRoute(
+        path: '/legal/privacy',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            const LegalDocumentScreen(document: LegalContent.privacyPolicy),
+      ),
+      GoRoute(
+        path: '/legal/terms',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            const LegalDocumentScreen(document: LegalContent.termsOfService),
+      ),
+      GoRoute(
+        path: '/legal/notice',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            const LegalDocumentScreen(document: LegalContent.legalNotice),
+      ),
+      GoRoute(
+        path: '/data',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const DataPrivacyScreen(),
+      ),
+
+      // B2B / CyberFit Business
+      GoRoute(
+        path: '/business',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const OrgDashboardScreen(),
+      ),
+      GoRoute(
+        path: '/business/setup',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const OrgSetupScreen(),
+      ),
+      GoRoute(
+        path: '/business/members',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const OrgMembersScreen(),
       ),
 
       // Quiz routes

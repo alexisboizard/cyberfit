@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/constants/app_constants.dart';
@@ -114,6 +113,21 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
 
+          // Business section
+          _SectionHeader(title: 'Entreprise'),
+          _SettingsCard(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.business_rounded),
+                title: const Text('CyberFit Business'),
+                subtitle: const Text('Sensibilisez et pilotez votre équipe'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/business'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+
           // About section
           _SectionHeader(title: 'À propos'),
           _SettingsCard(
@@ -121,15 +135,22 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 leading: const Icon(Icons.privacy_tip_outlined),
                 title: const Text('Politique de confidentialité'),
-                trailing: const Icon(Icons.open_in_new, size: 18),
-                onTap: () => launchUrl(Uri.parse('https://cyberfit.app/privacy')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/legal/privacy'),
               ),
               const Divider(height: 1, indent: 56),
               ListTile(
                 leading: const Icon(Icons.description_outlined),
                 title: const Text('Conditions d\'utilisation'),
-                trailing: const Icon(Icons.open_in_new, size: 18),
-                onTap: () => launchUrl(Uri.parse('https://cyberfit.app/terms')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/legal/terms'),
+              ),
+              const Divider(height: 1, indent: 56),
+              ListTile(
+                leading: const Icon(Icons.gavel_outlined),
+                title: const Text('Mentions légales'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/legal/notice'),
               ),
               const Divider(height: 1, indent: 56),
               ListTile(

@@ -15,6 +15,13 @@ class UserModel {
   final bool isPremium;
   final DateTime? lastActiveDate;
   final Map<String, int> scoreBreakdown;
+  // RGPD / consent
+  final String? consentVersion;
+  final DateTime? consentAcceptedAt;
+  final bool analyticsConsent;
+  // B2B / organization
+  final String? organizationId;
+  final String? orgRole; // 'owner' | 'admin' | 'member'
 
   const UserModel({
     required this.uid,
@@ -37,7 +44,15 @@ class UserModel {
       'emails': 0,
       'devices': 0,
     },
+    this.consentVersion,
+    this.consentAcceptedAt,
+    this.analyticsConsent = false,
+    this.organizationId,
+    this.orgRole,
   });
+
+  bool get belongsToOrganization => organizationId != null;
+  bool get isOrgAdmin => orgRole == 'owner' || orgRole == 'admin';
 
   factory UserModel.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
@@ -56,6 +71,11 @@ class UserModel {
       isPremium: data['isPremium'] ?? false,
       lastActiveDate: (data['lastActiveDate'] as Timestamp?)?.toDate(),
       scoreBreakdown: Map<String, int>.from(data['scoreBreakdown'] ?? {}),
+      consentVersion: data['consentVersion'] as String?,
+      consentAcceptedAt: (data['consentAcceptedAt'] as Timestamp?)?.toDate(),
+      analyticsConsent: data['analyticsConsent'] ?? false,
+      organizationId: data['organizationId'] as String?,
+      orgRole: data['orgRole'] as String?,
     );
   }
 
@@ -75,6 +95,13 @@ class UserModel {
         ? Timestamp.fromDate(lastActiveDate!)
         : null,
     'scoreBreakdown': scoreBreakdown,
+    'consentVersion': consentVersion,
+    'consentAcceptedAt': consentAcceptedAt != null
+        ? Timestamp.fromDate(consentAcceptedAt!)
+        : null,
+    'analyticsConsent': analyticsConsent,
+    'organizationId': organizationId,
+    'orgRole': orgRole,
   };
 
   UserModel copyWith({
@@ -89,6 +116,11 @@ class UserModel {
     bool? isPremium,
     DateTime? lastActiveDate,
     Map<String, int>? scoreBreakdown,
+    String? consentVersion,
+    DateTime? consentAcceptedAt,
+    bool? analyticsConsent,
+    String? organizationId,
+    String? orgRole,
   }) => UserModel(
     uid: uid,
     email: email,
@@ -104,5 +136,10 @@ class UserModel {
     isPremium: isPremium ?? this.isPremium,
     lastActiveDate: lastActiveDate ?? this.lastActiveDate,
     scoreBreakdown: scoreBreakdown ?? this.scoreBreakdown,
+    consentVersion: consentVersion ?? this.consentVersion,
+    consentAcceptedAt: consentAcceptedAt ?? this.consentAcceptedAt,
+    analyticsConsent: analyticsConsent ?? this.analyticsConsent,
+    organizationId: organizationId ?? this.organizationId,
+    orgRole: orgRole ?? this.orgRole,
   );
 }

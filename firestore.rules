@@ -1,0 +1,81 @@
+rules_version = '2';
+
+// CyberFit Firestore security rules.
+// NOTE: review and tighten before production — in particular, aggregate
+// org statistics would ideally be computed server-side (Cloud Functions)
+// rather than by granting admins broad read access to member documents.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // True if the signed-in user is owner/admin of the given organization.
+    function isOrgAdmin(orgId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/organizations/$(orgId))
+        && (
+          get(/databases/$(database)/documents/organizations/$(orgId)).data.ownerUid == request.auth.uid
+          || request.auth.uid in get(/databases/$(database)/documents/organizations/$(orgId)).data.adminUids
+        );
+    }
+
+    // Only the organization membership fields are being changed.
+    function onlyOrgFieldsChanged() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['organizationId', 'orgRole']);
+    }
+
+    // --- Users ---
+    match /users/{uid} {
+      // Authenticated read is required for the leaderboard and org member lists.
+      allow read: if isSignedIn();
+
+      // A user fully manages their own document...
+      allow create: if isSelf(uid);
+      allow update: if isSelf(uid)
+        // ...or an org admin may change only another member's org fields.
+        || (isSignedIn() && onlyOrgFieldsChanged()
+            && resource.data.organizationId != null
+            && isOrgAdmin(resource.data.organizationId));
+
+      allow delete: if isSelf(uid);
+
+      // Private subcollections: owner only.
+      match /{sub}/{docId} {
+        allow read, write: if isSelf(uid);
+      }
+    }
+
+    // --- Organizations ---
+    match /organizations/{orgId} {
+      // Authenticated read allows joining via invite code and viewing the org.
+      allow read: if isSignedIn();
+      // The creator must set themselves as owner.
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+      // Only owner/admins may update the organization.
+      allow update: if isOrgAdmin(orgId);
+      // Only the owner may delete it.
+      allow delete: if isSignedIn()
+        && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // --- Public content (seeded server-side, read-only for clients) ---
+    match /challenges/{id} { allow read: if isSignedIn(); allow write: if false; }
+    match /badges/{id}     { allow read: if isSignedIn(); allow write: if false; }
+    match /guides/{id} {
+      allow read: if isSignedIn();
+      // Clients may only increment the view counter.
+      allow update: if isSignedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views']);
+      allow create, delete: if false;
+    }
+    match /quizzes/{id}    { allow read: if isSignedIn(); allow write: if false; }
+  }
+}

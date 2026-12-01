@@ -6,6 +6,11 @@ class AnalyticsService {
   static FirebaseAnalyticsObserver get observer =>
       FirebaseAnalyticsObserver(analytics: _analytics);
 
+  /// Honors the user's RGPD analytics choice: no measurement data is collected
+  /// unless the user has explicitly opted in.
+  static Future<void> setConsent(bool enabled) =>
+      _analytics.setAnalyticsCollectionEnabled(enabled);
+
   static Future<void> logChallengeStarted({
     required String challengeId,
     required String category,

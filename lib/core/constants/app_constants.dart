@@ -93,8 +93,39 @@ abstract final class AppConstants {
   static const badgesCollection = 'badges';
   static const guidesCollection = 'guides';
   static const quizzesCollection = 'quizzes';
+  static const organizationsCollection = 'organizations';
   static const completedQuizzesSubcollection = 'completedQuizzes';
   static const completedChallengesSubcollection = 'completedChallenges';
+
+  // RGPD / consent — bump this when legal terms change to force re-consent
+  static const currentConsentVersion = '2026-01';
+  static const atRiskScoreThreshold = 50; // CyberFit score below this = à risque
+
+  // Company / legal contacts (replace with real values before publishing)
+  static const companyName = 'CyberFit';
+  static const companyLegalForm = 'SAS'; // à adapter selon l'entité réelle
+  static const companyEmail = 'contact@cyberfit.app';
+  static const privacyEmail = 'privacy@cyberfit.app';
+  static const dpoEmail = 'dpo@cyberfit.app';
+  static const hostingProvider = 'Google Cloud Platform (Firebase) — Google Ireland Ltd.';
+
+  // B2B plans
+  static const businessPlans = ['starter', 'pro', 'plus'];
+  static const businessPlanLabels = {
+    'starter': 'Business Starter',
+    'pro': 'Business Pro',
+    'plus': 'Business Plus',
+  };
+  static const businessPlanSeats = {
+    'starter': 10,
+    'pro': 50,
+    'plus': 200,
+  };
+  static const businessPlanMonthlyPrice = {
+    'starter': 49,
+    'pro': 99,
+    'plus': 199,
+  };
 
   // Score domains
   static const scoreDomains = [

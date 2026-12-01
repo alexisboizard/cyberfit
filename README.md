@@ -26,6 +26,25 @@ Votre santé numérique, sous contrôle. Application mobile Flutter de cyber-hyg
 - **Activité hebdomadaire** : historique et statistiques détaillées
 - **Classement** : top 50, podium top 3, onglets Points/Score/Streak
 
+## CyberFit Business (B2B)
+
+Offre destinée aux organisations (PME, associations, collectivités) pour piloter la sensibilisation cyber de leurs équipes.
+
+- **Espace organisation** : création d'une organisation, adhésion des collaborateurs via code d'invitation
+- **Gestion des sièges** : limite de sièges par plan, gestion des membres et des administrateurs
+- **Tableau de bord admin** : indicateurs agrégés (score moyen, taux de complétion, membres actifs, membres à risque, score par domaine)
+- **Rapport de conformité** : export d'un rapport agrégé et anonymisé (NIS2 / assureurs cyber)
+- **Plans** : Starter (49 €/mois, 10 sièges), Pro (99 €/mois, 50 sièges), Plus (199 €/mois, 200 sièges)
+
+## Conformité & RGPD
+
+- **Barrière de consentement** : consentement obligatoire (CGU + confidentialité) à la connexion, versionné, re-consentement automatique en cas d'évolution des conditions
+- **Documents légaux intégrés** : politique de confidentialité, CGU et mentions légales (contenu RGPD complet, écrans natifs)
+- **Droit à la portabilité** : export de toutes ses données en JSON (art. 20 RGPD)
+- **Droit à l'effacement** : suppression du compte et de toutes les données associées (art. 17 RGPD)
+- **Consentement analytics** : mesure d'audience désactivée par défaut, activable/désactivable à tout moment, appliquée à Firebase Analytics
+- **Règles de sécurité Firestore** : isolation des données, accès restreint par propriété et rôle organisation (`firestore.rules`)
+
 ## Stack technique
 
 | Composant | Technologie |
@@ -41,8 +60,8 @@ Votre santé numérique, sous contrôle. Application mobile Flutter de cyber-hyg
 
 ```
 lib/
-├── core/             # Thème, constantes, utilitaires
-├── models/           # Modèles de données (User, Challenge, Badge, Guide)
+├── core/             # Thème, constantes, légal (RGPD), utilitaires
+├── models/           # Modèles de données (User, Challenge, Badge, Guide, Organization)
 ├── providers/        # State management Riverpod
 ├── screens/          # Écrans par feature
 │   ├── auth/         # Login, register
@@ -53,7 +72,9 @@ lib/
 │   ├── progress/     # Dashboard, graphiques, historique
 │   ├── guides/       # Bibliothèque tutoriels
 │   ├── profile/      # Profil, badges
-│   └── settings/     # Réglages (thème, notifications, compte)
+│   ├── settings/     # Réglages (thème, notifications, compte)
+│   ├── legal/        # Consentement RGPD, documents légaux, mes données
+│   └── business/     # CyberFit Business (setup, dashboard, membres)
 ├── widgets/          # Composants réutilisables
 └── services/         # Firebase, notifications, stockage local
 ```
